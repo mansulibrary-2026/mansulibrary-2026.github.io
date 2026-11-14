@@ -224,6 +224,32 @@
   .more-results-btn:disabled{opacity:.6;}
   .book-source-note{margin-top:8px;font-size:11.5px;color:var(--muted);text-align:right;}
   .book-source-note a{color:var(--muted);text-decoration:underline;}
+
+  /* ---------- 책 찾기 (예스24 검색 + 소장 여부) ---------- */
+  .book-finder{margin-bottom:20px;background:var(--sky-light);border:1px solid rgba(44,140,134,0.25);}
+  .book-finder .search-row input{
+    font-family:inherit;font-size:15px;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);
+  }
+  .book-finder .search-row input:focus{border-color:var(--sky);outline:none;}
+  .book-finder .search-row button{padding:11px 0;}
+  .finder-note{font-size:12px;color:var(--muted);margin-top:12px;}
+  .finder-note a{color:var(--sky);font-weight:700;}
+  .own-summary{font-size:13px;font-weight:700;color:var(--ink);margin:2px 2px 2px;}
+  .own-summary .n-have{color:#1F6B47;}
+  .own-summary .sub{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px;}
+  .own-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;font-size:11.5px;color:var(--muted);line-height:1.45;}
+  .own-badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;}
+  .own-badge.have{background:var(--leaf-light);color:#1F6B47;}
+  .own-badge.series,.own-badge.similar{background:var(--sun-light);color:#8A6200;}
+  .own-badge.none{background:var(--grey-light);color:var(--muted);}
+  .own-detail{word-break:keep-all;overflow-wrap:anywhere;}
+  .aladin-result-item.is-owned{border-color:rgba(76,175,125,0.55);background:#F5FBF7;}
+  .aladin-result-item .pick-btn.secondary{background:#fff;color:var(--sky);border:1.5px solid var(--sky);}
+  .local-hit{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
+  .local-hit .t{font-weight:700;font-size:13.5px;}
+  .local-hit .m{font-size:12px;color:var(--muted);margin-top:2px;}
+  .finder-msg{font-size:13px;color:var(--muted);padding:4px 2px;}
+  .finder-msg b{color:var(--ink);}
   .aladin-result-item .pick-btn{background:var(--sky);color:#fff;border:none;padding:7px 13px;border-radius:8px;font-size:12.5px;font-weight:700;flex-shrink:0;}
   .search-row{display:flex;gap:8px;}
   .search-row input{flex:1;min-width:0;}
@@ -792,19 +818,23 @@
       <p>도서관에 없는 책이 읽고 싶다면 신청해보세요. 검토 후 구입을 진행해요.</p>
     </div>
 
-    <div class="card" style="margin-bottom:20px;background:var(--sky-light);border:1px solid rgba(44,140,134,0.25);">
-      <h3>🔍 먼저, 우리 도서관에 있는지 확인해보세요</h3>
-      <p class="desc">도서명을 입력하면 만수여자중학교 하늘정원 도서관 소장 목록에서 바로 찾아드려요.</p>
-      <div class="field" style="margin-top:14px;">
-        <input type="text" id="catalog-search-input" placeholder="예: 아몬드" style="width:100%;font-family:inherit;font-size:15px;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);">
+    <div class="card book-finder" id="book-finder">
+      <h3>🔍 책 찾기</h3>
+      <p class="desc">책 제목이나 지은이를 검색하면 책 정보와 함께 <b>우리 도서관에 있는지</b>도 바로 알려드려요. 도서관에 없는 책은 <b>선택</b>을 눌러 아래 신청서에 넣어주세요.</p>
+      <div class="search-row" style="margin-top:14px;">
+        <input type="text" id="w-search-input" placeholder="예: 아몬드" aria-label="책 제목 또는 지은이">
+        <button type="button" id="w-search-btn">검색</button>
       </div>
-      <div id="catalog-search-results" style="margin-top:14px;"></div>
-      <p class="form-note" style="font-size:12px;color:var(--muted);margin-top:10px;">이 목록은 도서관 관리 시스템에서 내보낸 자료를 기준으로 해요. 최근 들어온 책은 아직 없을 수 있으니, 확실하지 않으면 <a href="https://read365.edunet.net/PureScreen/SchoolSearch?schoolName=만수여자중학교&provCode=E10&neisCode=E100000623" target="_blank" rel="noopener" style="color:var(--sky);font-weight:700;">독서로에서 최신 목록 확인 ↗</a> 해주세요.</p>
+      <div class="search-options">
+        <select id="w-search-sort" aria-label="정렬"><option value="RELATION">정확도순</option><option value="DEFAULT">인기도순</option></select>
+      </div>
+      <div class="aladin-results" id="aladin-results"></div>
+      <p class="form-note finder-note">소장 여부는 도서관 관리 시스템에서 내보낸 목록을 기준으로 해요. 최근 들어온 책은 아직 표시되지 않을 수 있으니, 확실하지 않으면 <a href="https://read365.edunet.net/PureScreen/SchoolSearch?schoolName=만수여자중학교&provCode=E10&neisCode=E100000623" target="_blank" rel="noopener">독서로에서 최신 목록 확인 ↗</a> 해주세요.</p>
     </div>
 
     <div class="card">
       <h3>읽고 싶은 책을 신청해주세요</h3>
-      <p class="desc">아래 도서검색을 이용하면 책 정보를 찾을 수 있어요. 검색 목록 중 원하는 도서를 선택하면 정보가 자동으로 입력돼요.</p>
+      <p class="desc">위 <b>책 찾기</b>에서 책을 고르면 정보가 자동으로 입력돼요. 검색에 나오지 않는 책은 직접 입력해도 돼요.</p>
 
       <div class="field" style="margin-top:14px;">
         <label><span class="ico">🙋</span>신청자 구분<span class="req">*</span></label>
@@ -817,23 +847,6 @@
       <div class="field-row">
         <div class="field"><label for="w-id"><span class="ico">🔢</span><span id="w-id-label">학번</span><span class="req">*</span></label><input type="text" id="w-id" inputmode="numeric" placeholder="예: 30115" maxlength="20"></div>
         <div class="field"><label for="w-name"><span class="ico">👤</span>이름<span class="req">*</span></label><input type="text" id="w-name" placeholder="예: 홍길동" maxlength="10"></div>
-      </div>
-
-      <div class="highlight-box">
-        <div class="field-row" style="margin-top:0;">
-          <div class="field">
-            <label for="w-search-input"><span class="ico">🔎</span>도서 검색</label>
-            <div class="search-row">
-              <input type="text" id="w-search-input" placeholder="책 제목을 입력하면 검색됩니다">
-              <button type="button" id="w-search-btn">검색</button>
-            </div>
-            <div class="search-options">
-              <select id="w-search-sort" aria-label="정렬"><option value="DEFAULT">인기도순</option><option value="RELATION">정확도순</option></select>
-              <select id="w-search-category" aria-label="분류"><option value="BOOK">국내도서</option><option value="FOREIGN">외국도서</option></select>
-            </div>
-            <div class="aladin-results" id="aladin-results"></div>
-          </div>
-        </div>
       </div>
 
       <div class="field-row">
@@ -1815,8 +1828,6 @@ const LIBRARY_CATALOG = [{"t":"(EBS 지식 프라임)베스트. 2","a":"EBS 지�
 
   function escapeAttr(s){ return escapeHtml(s); }
   const CATALOG_PAGE_SIZE = 8;
-  let catalogMatches = [];
-  let catalogPage = 1;
 
   function catalogItemKey(b){ return (b.t||'')+'||'+(b.c||''); }
   function getEffectiveCatalog(){
@@ -1826,60 +1837,6 @@ const LIBRARY_CATALOG = [{"t":"(EBS 지식 프라임)베스트. 2","a":"EBS 지�
       return !removedKeys[catalogItemKey(b)];
     });
     return base.concat(catalogAdditions||[]);
-  }
-
-  function renderCatalogResults(query){
-    const box = document.getElementById('catalog-search-results');
-    if(!query){ box.innerHTML = ''; catalogMatches = []; return; }
-    const q = query.toLowerCase();
-    catalogMatches = getEffectiveCatalog().filter(function(b){
-      return b.t.toLowerCase().indexOf(q) !== -1 || (b.a||'').toLowerCase().indexOf(q) !== -1;
-    });
-    catalogPage = 1;
-    renderCatalogPage();
-  }
-
-  function renderCatalogPage(){
-    const box = document.getElementById('catalog-search-results');
-    if(catalogMatches.length === 0){
-      box.innerHTML = '<div class="catalog-notfound">우리 도서관에 없는 책이에요. 아래에서 신청해주세요.</div>';
-      return;
-    }
-    const totalPages = Math.ceil(catalogMatches.length / CATALOG_PAGE_SIZE);
-    if(catalogPage < 1) catalogPage = 1;
-    if(catalogPage > totalPages) catalogPage = totalPages;
-    const start = (catalogPage - 1) * CATALOG_PAGE_SIZE;
-    const pageItems = catalogMatches.slice(start, start + CATALOG_PAGE_SIZE);
-
-    let html =
-      '<div class="catalog-found-badge">✔ 우리 도서관에 있어요! ('+catalogMatches.length+'건)</div>'+
-      '<div class="catalog-list">'+
-      pageItems.map(function(b){
-        return '<div class="catalog-item">'+
-          '<div class="t">'+escapeHtml(b.t)+'</div>'+
-          '<div class="m">'+escapeHtml(b.a)+(b.p?' · '+escapeHtml(b.p):'')+(b.y?' · '+escapeHtml(b.y):'')+(b.c?' · 청구기호 '+escapeHtml(b.c):'')+'</div>'+
-        '</div>';
-      }).join('')+
-      '</div>';
-
-    if(totalPages > 1){
-      html +=
-        '<div class="catalog-pagination">'+
-          '<button type="button" class="catalog-page-btn" data-page="'+(catalogPage-1)+'" '+(catalogPage<=1?'disabled':'')+'>‹ 이전</button>'+
-          '<span class="page-indicator">'+catalogPage+' / '+totalPages+' 페이지</span>'+
-          '<button type="button" class="catalog-page-btn" data-page="'+(catalogPage+1)+'" '+(catalogPage>=totalPages?'disabled':'')+'>다음 ›</button>'+
-        '</div>';
-    }
-    html += '<p class="form-note" style="margin-top:8px;">이미 있는 책이에요. 그래도 더 구입하고 싶으면 아래에서 신청해주세요.</p>';
-    box.innerHTML = html;
-
-    box.querySelectorAll('.catalog-page-btn').forEach(function(btn){
-      btn.addEventListener('click', function(){
-        if(btn.disabled) return;
-        catalogPage = Number(btn.dataset.page);
-        renderCatalogPage();
-      });
-    });
   }
 
   /* ---------------- CATALOG MANUAL ADD/REMOVE (admin) ---------------- */
@@ -2018,16 +1975,6 @@ const LIBRARY_CATALOG = [{"t":"(EBS 지식 프라임)베스트. 2","a":"EBS 지�
       });
     });
   }
-  const catalogSearchInput = document.getElementById('catalog-search-input');
-  if(catalogSearchInput){
-    let catalogDebounce = null;
-    catalogSearchInput.addEventListener('input', function(){
-      const val = this.value.trim();
-      if(catalogDebounce) clearTimeout(catalogDebounce);
-      catalogDebounce = setTimeout(function(){ renderCatalogResults(val); }, 250);
-    });
-  }
-
   const WISH_STATUS_LABEL = {requested:'신청됨', reviewing:'검토중', purchased:'구입완료', rejected:'반려'};
   function renderWishPublic(){
     // 희망도서 신청 내역은 더 이상 학생 화면에 공개하지 않아요. (사서 관리 화면에서만 확인)
@@ -2117,52 +2064,249 @@ const LIBRARY_CATALOG = [{"t":"(EBS 지식 프라임)베스트. 2","a":"EBS 지�
     };
   }
 
+  /* 국내도서에서 먼저 찾고, 하나도 없으면 외국도서(원서)에서 다시 찾아요.
+     예스24가 안 되면 국립중앙도서관으로 대신 검색해요. */
   async function fetchBookResults(q, page, sort, category){
-    try{
-      const data = await searchYes24ViaProxy(q, page, sort, category);
-      const items = extractYes24Items(data).map(normalizeYes24Item).filter(function(it){ return it.title; });
-      if(items.length > 0){
-        const total = Number(data && data.data && data.data.totalCount) || items.length;
-        return {source:'yes24', items:items, totalCount:total};
-      }
-    }catch(e){ /* 예스24가 안 되면 국립중앙도서관으로 대신 검색 */ }
-    if(page > 1) return {source:'yes24', items:[], totalCount:0};
+    const cats = category ? [category] : ['BOOK', 'FOREIGN'];
+    for(let i = 0; i < cats.length; i++){
+      try{
+        const data = await searchYes24ViaProxy(q, page, sort, cats[i]);
+        const items = extractYes24Items(data).map(normalizeYes24Item).filter(function(it){ return it.title; });
+        if(items.length > 0){
+          const total = Number(data && data.data && data.data.totalCount) || items.length;
+          return {source:'yes24', category:cats[i], items:items, totalCount:total};
+        }
+      }catch(e){ break; /* 예스24 연결이 안 되면 바로 국립중앙도서관으로 */ }
+    }
+    if(page > 1) return {source:'yes24', category:category, items:[], totalCount:0};
     const data = await searchBooksViaProxy(q);
     if(data.error) throw new Error(data.error);
     const items = ((data && data.docs) || []).map(normalizeNlDoc).filter(function(it){ return it.title; });
     items.sort(function(a, b){ return (a.isEbook ? 1 : 0) - (b.isEbook ? 1 : 0); });
-    return {source:'nl', items:items, totalCount:items.length};
+    return {source:'nl', category:'', items:items, totalCount:items.length};
   }
 
+  /* ---------------- 소장 여부 판별 ---------------- */
   function normalizeTitleForMatch(s){
-    return (s||'').toLowerCase().replace(/\s+/g,'').replace(/[·:,\-()\[\]!?'"~]/g,'');
+    return String(s||'').toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣぁ-んァ-ン一-龥]/g, '');
   }
-  function findCatalogMatch(title){
-    const norm = normalizeTitleForMatch(title);
-    if(!norm) return null;
-    const catalog = getEffectiveCatalog();
-    return catalog.find(function(b){
-      const bn = normalizeTitleForMatch(b.t);
-      if(!bn) return false;
-      return bn === norm || bn.indexOf(norm) !== -1 || norm.indexOf(bn) !== -1;
-    }) || null;
+  // 제목에서 부제와 권수를 떼어 '핵심 제목'과 '권수'로 나눠요.
+  function parseCoreTitle(s){
+    let t = String(s||'').split(/\s[-–—]\s|:/)[0];
+    let vol = '';
+    let m = t.match(/^(.*?)[\s.,]*(?:제\s*)?(\d+(?:-\d+)?)\s*(?:권|부|편)?\s*$/);
+    if(!m) m = t.match(/^(.*?)[\s.,]*v\.\s*(\d+(?:-\d+)?)\s*$/i);
+    if(m && normalizeTitleForMatch(m[1])){ t = m[1]; vol = m[2]; }
+    return {core: normalizeTitleForMatch(t), vol: vol};
+  }
+  // "(청소년을 위한)뇌 사전"처럼 괄호가 있는 제목은 괄호를 뺀 것과 괄호 안 글자를 살린 것 둘 다 비교해요.
+  function titleVariants(title){
+    const base = String(title||'').replace(/\[[^\]]*\]/g, ' ');
+    const out = [];
+    [base.replace(/\([^)]*\)/g, ' '), base.replace(/[()]/g, ' ')].forEach(function(x){
+      const p = parseCoreTitle(x);
+      if(p.core && !out.some(function(o){ return o.core === p.core && o.vol === p.vol; })) out.push(p);
+    });
+    return out;
+  }
+  const AUTHOR_ROLE_RE = /(글·그림|글\/그림|지음|옮김|엮음|그림|원작|각색|감수|일러스트|만화|사진|편저|편역|공저|공역|저자|기획|\[공\]|\[외\])/g;
+  function authorTokens(s){
+    return String(s||'').toLowerCase()
+      .replace(/\([^)]*\)/g, ' ')
+      .replace(AUTHOR_ROLE_RE, ' ')
+      .split(/[\/,;·\s\[\]]+/)
+      .filter(function(t){ return t && !/^(저|글|역|편|외|공|저자)$/.test(t) && t.length >= 2; });
+  }
+  // 지은이가 겹치면 'yes', 확인할 수 없으면 'unknown', 다르면 'no'
+  function authorRelation(yAuthor, cAuthor){
+    const c = String(cAuthor||'').toLowerCase().replace(/\s+/g, '');
+    if(!c || c === '저자') return 'unknown';
+    const yt = authorTokens(yAuthor);
+    if(yt.length === 0) return 'unknown';
+    const y = String(yAuthor||'').toLowerCase().replace(/\s+/g, '');
+    if(yt.some(function(t){ return c.indexOf(t) !== -1; })) return 'yes';
+    if(authorTokens(cAuthor).some(function(t){ return y.indexOf(t) !== -1; })) return 'yes';
+    return 'no';
+  }
+  function isAvMaterial(b){ return /^(CD|DV|DVD)\s/i.test(b.c||''); }
+  function sameVolume(a, b){
+    if(a === b) return true;
+    if(!a && b === '1') return true;
+    if(!b && a === '1') return true;
+    return false;
+  }
+
+  let catalogIndexCache = {add:null, rem:null, addLen:-1, remLen:-1, index:null};
+  function getCatalogIndex(){
+    const c = catalogIndexCache;
+    if(c.index && c.add === catalogAdditions && c.rem === catalogRemovals &&
+       c.addLen === (catalogAdditions||[]).length && c.remLen === (catalogRemovals||[]).length){
+      return c.index;
+    }
+    const index = {};
+    getEffectiveCatalog().forEach(function(b){
+      if(!b || !b.t || isAvMaterial(b)) return;
+      titleVariants(b.t).forEach(function(v){
+        (index[v.core] = index[v.core] || []).push({b:b, vol:v.vol});
+      });
+    });
+    catalogIndexCache = {add:catalogAdditions, rem:catalogRemovals,
+      addLen:(catalogAdditions||[]).length, remLen:(catalogRemovals||[]).length, index:index};
+    return index;
+  }
+
+  /* 검색 결과 한 권이 우리 도서관에 있는지 판별해요.
+     have: 있어요 / series: 같은 시리즈의 다른 권만 있어요 / similar: 비슷한 책이 있어요 / none: 없어요 */
+  function checkOwnership(title, author){
+    const index = getCatalogIndex();
+    const variants = titleVariants(title);
+    if(variants.length === 0) return {status:'none'};
+    const seen = [];
+    let exact = [];
+    variants.forEach(function(v){
+      (index[v.core] || []).forEach(function(e){
+        if(seen.indexOf(e.b) === -1){ seen.push(e.b); exact.push({b:e.b, vol:e.vol, want:v.vol}); }
+      });
+    });
+    if(exact.length > 0){
+      const byAuthor = exact.filter(function(e){ return authorRelation(author, e.b.a) !== 'no'; });
+      if(byAuthor.length > 0){
+        const have = byAuthor.filter(function(e){ return sameVolume(e.vol, e.want); });
+        if(have.length > 0) return {status:'have', entries:have.map(function(e){ return e.b; })};
+        const vols = [];
+        byAuthor.forEach(function(e){ if(e.vol && vols.indexOf(e.vol) === -1) vols.push(e.vol); });
+        vols.sort(function(x, y){ return parseFloat(x) - parseFloat(y); });
+        return {status:'series', vols:vols, entries:byAuthor.map(function(e){ return e.b; })};
+      }
+      return {status:'similar', entries:[exact[0].b]};
+    }
+    // 제목 앞부분이 같고 지은이도 같으면 '비슷한 책'으로 알려줘요. (예: 같은 책의 다른 판)
+    const main = variants[0].core;
+    if(main.length >= 2){
+      const keys = Object.keys(index);
+      for(let i = 0; i < keys.length; i++){
+        const k = keys[i];
+        if(k.length < 2 || k === main) continue;
+        const shorter = k.length < main.length ? k : main;
+        const longer = k.length < main.length ? main : k;
+        if(shorter.length < 2 || longer.indexOf(shorter) !== 0) continue;
+        const hit = index[k].find(function(e){ return authorRelation(author, e.b.a) === 'yes'; });
+        if(hit) return {status:'similar', entries:[hit.b]};
+      }
+    }
+    return {status:'none'};
+  }
+  function stripCopyNo(c){ return String(c||'').replace(/\s+c\.\d+$/, ''); }
+  // [1,2,3,5,7,8] → "1~3, 5, 7~8"
+  function compressVolumes(vols){
+    const nums = vols.filter(function(v){ return /^\d+$/.test(v); }).map(Number).sort(function(a, b){ return a - b; });
+    const others = vols.filter(function(v){ return !/^\d+$/.test(v); });
+    const parts = [];
+    for(let i = 0; i < nums.length; i++){
+      let j = i;
+      while(j + 1 < nums.length && nums[j + 1] === nums[j] + 1) j++;
+      parts.push(j > i ? nums[i]+'~'+nums[j] : String(nums[i]));
+      i = j;
+    }
+    return parts.concat(others).join(', ');
+  }
+
+  // 희망도서 목록에 추가할 때 쓰는 확인 (확실히 같은 책일 때만 알려줘요)
+  function findCatalogMatch(title, author){
+    const r = checkOwnership(title, author || '');
+    return r.status === 'have' ? r.entries[0] : null;
+  }
+
+  function ownershipHtml(r){
+    if(r.status === 'have'){
+      const calls = [];
+      r.entries.forEach(function(b){ const c = stripCopyNo(b.c); if(c && calls.indexOf(c) === -1) calls.push(c); });
+      return '<div class="own-line"><span class="own-badge have">📚 우리 도서관에 있어요'+(r.entries.length > 1 ? ' · '+r.entries.length+'권' : '')+'</span>'+
+        (calls.length ? '<span class="own-detail">청구기호 '+escapeHtml(calls.slice(0, 2).join(', '))+'</span>' : '')+'</div>';
+    }
+    if(r.status === 'series'){
+      const v = r.vols && r.vols.length ? compressVolumes(r.vols)+'권' : '';
+      return '<div class="own-line"><span class="own-badge series">같은 시리즈의 다른 권이 있어요</span>'+
+        (v ? '<span class="own-detail">우리 도서관: '+escapeHtml(v)+'</span>' : '')+'</div>';
+    }
+    if(r.status === 'similar'){
+      const b = r.entries[0];
+      return '<div class="own-line"><span class="own-badge similar">비슷한 책이 있어요</span>'+
+        '<span class="own-detail">'+escapeHtml(b.t)+(b.a ? ' · '+escapeHtml(b.a) : '')+'</span></div>';
+    }
+    return '<div class="own-line"><span class="own-badge none">우리 도서관에 없어요</span></div>';
+  }
+
+  /* 우리 도서관 소장 목록에서 직접 찾기 (책 정보 검색이 안 되거나 결과가 없을 때) */
+  function searchLocalCatalog(q){
+    const ql = q.toLowerCase();
+    const qn = normalizeTitleForMatch(q);
+    const groups = [];
+    const byKey = {};
+    getEffectiveCatalog().forEach(function(b){
+      if(!b || !b.t || isAvMaterial(b)) return;
+      const t = String(b.t).toLowerCase();
+      const a = String(b.a||'').toLowerCase();
+      if(!(t.indexOf(ql) !== -1 || a.indexOf(ql) !== -1 || (qn && normalizeTitleForMatch(b.t).indexOf(qn) !== -1))) return;
+      // 같은 책의 복본(c.2, c.3 …)은 한 줄로 묶어요.
+      const key = b.t+'||'+stripCopyNo(b.c);
+      if(byKey[key]){ byKey[key].copies++; return; }
+      byKey[key] = {b:b, copies:1};
+      groups.push(byKey[key]);
+    });
+    return groups;
+  }
+  function renderLocalFallback(q, headHtml){
+    const hits = searchLocalCatalog(q);
+    let shown = CATALOG_PAGE_SIZE;
+    function draw(){
+      let html = '<div class="finder-msg">'+headHtml+'</div>';
+      if(hits.length > 0){
+        html += '<div class="own-summary">우리 도서관 소장 목록에서 <span class="n-have">'+hits.length+'종</span>을 찾았어요.</div>';
+        html += hits.slice(0, shown).map(function(g){
+          const b = g.b;
+          return '<div class="local-hit"><div class="t">'+escapeHtml(b.t)+'</div>'+
+            '<div class="m">'+escapeHtml(b.a||'')+(b.p ? ' · '+escapeHtml(b.p) : '')+(b.y ? ' · '+escapeHtml(b.y) : '')+'</div>'+
+            '<div class="own-line"><span class="own-badge have">📚 우리 도서관에 있어요'+(g.copies > 1 ? ' · '+g.copies+'권' : '')+'</span>'+(b.c ? '<span class="own-detail">청구기호 '+escapeHtml(stripCopyNo(b.c))+'</span>' : '')+'</div></div>';
+        }).join('');
+        if(hits.length > shown){
+          html += '<button type="button" class="more-results-btn" id="local-more-btn">더 보기 ('+shown+' / '+hits.length+')</button>';
+        }
+      }else{
+        html += '<div class="finder-msg">우리 도서관 소장 목록에도 <b>"'+escapeHtml(q)+'"</b>(으)로 찾은 책이 없어요. 신청하려면 아래 신청서에 직접 입력해주세요.</div>';
+      }
+      aladinResultsBox.innerHTML = html;
+      const more = document.getElementById('local-more-btn');
+      if(more) more.addEventListener('click', function(){ shown += CATALOG_PAGE_SIZE; draw(); });
+    }
+    draw();
   }
 
   const aladinResultsBox = document.getElementById('aladin-results');
-  let bookSearchState = {q:'', page:1, sort:'DEFAULT', category:'BOOK', source:'yes24', items:[], totalCount:0};
+  let bookSearchState = {q:'', page:1, sort:'RELATION', category:'', source:'yes24', items:[], totalCount:0};
 
   function renderBookResults(){
     const st = bookSearchState;
     const items = st.items;
     const canMore = st.source === 'yes24' && items.length < st.totalCount;
-    aladinResultsBox.innerHTML = items.map(function(it, idx){
-      return '<div class="aladin-result-item" data-idx="'+idx+'">'+
+    const owns = items.map(function(it){ return checkOwnership(it.title, it.author); });
+    const haveCount = owns.filter(function(r){ return r.status === 'have'; }).length;
+
+    let summary = '<div class="own-summary">검색 결과 '+items.length+'권 중 '+
+      (haveCount > 0 ? '<span class="n-have">우리 도서관에 있는 책 '+haveCount+'권</span>' : '우리 도서관에 있는 책은 없어요')+
+      (st.source === 'yes24' && st.category === 'FOREIGN' ? '<span class="sub">국내도서에 없어서 외국 원서에서 찾은 결과예요.</span>' : '')+
+      '</div>';
+
+    aladinResultsBox.innerHTML = summary + items.map(function(it, idx){
+      const own = owns[idx];
+      return '<div class="aladin-result-item'+(own.status === 'have' ? ' is-owned' : '')+'" data-idx="'+idx+'">'+
         (it.cover ? '<img src="'+escapeAttr(it.cover)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '')+
         '<div class="info"><div class="t">'+escapeHtml(it.title)+(it.isEbook?' <span style="font-size:11px;color:var(--danger);font-weight:700;">[전자책]</span>':'')+'</div>'+
         '<div class="a">'+escapeHtml(it.author)+(it.publisher?' · '+escapeHtml(it.publisher):'')+(it.pubYear?' · '+escapeHtml(it.pubYear):'')+(it.price?' · '+escapeHtml(it.price)+'원':'')+'</div>'+
+        ownershipHtml(own)+
         (it.link ? '<a class="y24-link" href="'+escapeAttr(it.link)+'" target="_blank" rel="noopener">예스24에서 보기 ↗</a>' : '')+
         '</div>'+
-        '<button type="button" class="pick-btn">선택</button>'+
+        '<button type="button" class="pick-btn'+(own.status === 'have' ? ' secondary' : '')+'">선택</button>'+
       '</div>';
     }).join('') +
     (canMore ? '<button type="button" class="more-results-btn" id="w-more-btn">더 보기 ('+items.length+' / '+st.totalCount+')</button>' : '') +
@@ -2174,6 +2318,7 @@ const LIBRARY_CATALOG = [{"t":"(EBS 지식 프라임)베스트. 2","a":"EBS 지�
       const idx = Number(el.dataset.idx);
       el.querySelector('.pick-btn').addEventListener('click', function(){
         const it = bookSearchState.items[idx];
+        const own = owns[idx];
         document.getElementById('w-title').value = it.title;
         document.getElementById('w-author').value = it.author;
         document.getElementById('w-publisher').value = it.publisher;
@@ -2182,9 +2327,17 @@ const LIBRARY_CATALOG = [{"t":"(EBS 지식 프라임)베스트. 2","a":"EBS 지�
         aladinResultsBox.innerHTML = '';
         document.getElementById('w-search-input').value = '';
 
-        const match = findCatalogMatch(it.title);
-        if(match){
-          alert('📚 이미 학교도서관에 있는 책이에요!\n\n"'+match.t+'"'+(match.c?'\n청구기호: '+match.c:'')+'\n\n그래도 신청하시려면 아래 "➕ 목록에 추가"를 눌러 계속 진행해주세요.');
+        const msg = document.getElementById('wish-cart-msg');
+        if(own.status === 'have'){
+          msg.textContent = '📚 이미 우리 도서관에 있는 책이에요. 그래도 신청하려면 "➕ 목록에 추가"를 눌러주세요.';
+          msg.className = 'form-msg err';
+        }else{
+          msg.textContent = '📖 "'+it.title+'" 정보를 넣었어요. 신청 사유를 적고 "➕ 목록에 추가"를 눌러주세요.';
+          msg.className = 'form-msg ok';
+        }
+        const titleField = document.getElementById('w-title');
+        if(titleField && titleField.scrollIntoView){
+          titleField.scrollIntoView({behavior:'smooth', block:'center'});
         }
       });
     });
@@ -2219,16 +2372,15 @@ const LIBRARY_CATALOG = [{"t":"(EBS 지식 프라임)베스트. 2","a":"EBS 지�
     aladinResultsBox.innerHTML = '<div class="empty-state">검색 중...</div>';
     try{
       const sort = document.getElementById('w-search-sort').value;
-      const category = document.getElementById('w-search-category').value;
-      const result = await fetchBookResults(q, 1, sort, category);
-      bookSearchState = {q:q, page:1, sort:sort, category:category, source:result.source, items:result.items, totalCount:result.totalCount};
+      const result = await fetchBookResults(q, 1, sort, '');
+      bookSearchState = {q:q, page:1, sort:sort, category:result.category, source:result.source, items:result.items, totalCount:result.totalCount};
       if(result.items.length === 0){
-        aladinResultsBox.innerHTML = '<div class="empty-state">검색 결과가 없어요. 직접 입력해주세요.</div>';
+        renderLocalFallback(q, '서점에서 <b>"'+escapeHtml(q)+'"</b>(으)로 찾은 책이 없어요. 제목을 다시 확인하거나, 신청서에 직접 입력해주세요.');
         return;
       }
       renderBookResults();
     }catch(e){
-      aladinResultsBox.innerHTML = '<div class="empty-state">검색에 실패했어요. 직접 입력해주세요.<br><span style="font-size:11px;color:var(--muted);">(오류 정보: '+escapeHtml(e && e.message ? e.message : String(e))+')</span></div>';
+      renderLocalFallback(q, '지금은 책 정보 검색이 잘 안 돼요. 신청하려면 아래 신청서에 직접 입력해주세요.<br><span style="font-size:11px;">(오류 정보: '+escapeHtml(e && e.message ? e.message : String(e))+')</span>');
     }finally{
       btn.disabled = false;
     }
@@ -2238,10 +2390,8 @@ const LIBRARY_CATALOG = [{"t":"(EBS 지식 프라임)베스트. 2","a":"EBS 지�
   document.getElementById('w-search-input').addEventListener('keydown', function(e){
     if(e.key === 'Enter'){ e.preventDefault(); runBookSearch(); }
   });
-  ['w-search-sort', 'w-search-category'].forEach(function(id){
-    document.getElementById(id).addEventListener('change', function(){
-      if(document.getElementById('w-search-input').value.trim()) runBookSearch();
-    });
+  document.getElementById('w-search-sort').addEventListener('change', function(){
+    if(document.getElementById('w-search-input').value.trim()) runBookSearch();
   });
 
   let wishCart = [];
@@ -2293,7 +2443,7 @@ const LIBRARY_CATALOG = [{"t":"(EBS 지식 프라임)베스트. 2","a":"EBS 지�
       msg.className = 'form-msg err';
       return;
     }
-    const match = findCatalogMatch(title);
+    const match = findCatalogMatch(title, author);
     if(match){
       const proceed = confirm('이미 학교도서관에 있는 책이에요.\n\n"'+match.t+'"'+(match.c?'\n청구기호: '+match.c:'')+'\n\n그래도 목록에 추가하시겠어요?');
       if(!proceed) return;
