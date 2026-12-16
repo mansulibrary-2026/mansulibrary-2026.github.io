@@ -737,6 +737,26 @@
   .aday-modes label span{font-size:12px;font-weight:500;color:var(--muted);}
   @media (max-width:680px){ .rsv-cell.closedday{font-size:12px;} }
 
+  /* ---------- 기간 한꺼번에 닫기·열기 ---------- */
+  .arsv-period-btn{background:#8B5E3C !important;color:#fff !important;text-decoration:none !important;border-radius:999px !important;padding:7px 14px !important;font-size:12.5px;font-weight:800;}
+  .arsv-period-btn:hover{background:#74492B !important;}
+  .aperiod-dates{display:flex;align-items:flex-end;gap:8px;margin-bottom:14px;}
+  .aperiod-dates .field{flex:1;margin:0;}
+  .aperiod-dates .wave{padding-bottom:12px;font-weight:800;color:var(--muted);}
+  .aperiod-quick{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 14px;}
+  .aperiod-quick button{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:var(--ink);}
+  .aperiod-quick button:hover{border-color:#8B5E3C;color:#8B5E3C;}
+  .aperiod-box{background:#F7F4EE;border-radius:10px;padding:12px 14px;margin-bottom:14px;}
+  .aperiod-box .ttl{font-size:13px;font-weight:800;margin-bottom:8px;}
+  .aperiod-periods{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;font-weight:600;}
+  .aperiod-periods label{display:flex;align-items:center;gap:5px;cursor:pointer;}
+  .aperiod-periods .all{flex-basis:100%;font-weight:800;}
+  .aperiod-preview{font-size:13px;font-weight:700;color:#8B5E3C;background:#FBF3E6;border-radius:10px;padding:10px 12px;line-height:1.6;}
+  .aperiod-preview.warn{color:var(--danger);background:#FFF1EE;}
+  #aperiod-note-wrap.off{display:none;}
+  #aperiod-clearnote-wrap{display:none;font-size:13px;font-weight:600;margin-top:10px;}
+  #aperiod-clearnote-wrap.on{display:flex;align-items:center;gap:8px;}
+
   /* ---------- 나만의 도서관 입장 화면: 비밀번호 안내 (빨간 글씨, 입력칸 안 '예: 30115'와 같은 크기) ---------- */
   #gate-card .gate-pin-note{font-size:15px;color:var(--danger);margin-top:10px;line-height:1.6;}
 
@@ -1129,7 +1149,7 @@
 
         <div class="lib-section sec-reserve" data-sub="reserve">
           <span class="sec-tag">📅 도서관 이용 예약 관리</span>
-          <p class="desc">신청된 칸을 누르면 내용을 보고 <b>승인(신청완료) · 접수 거부 · 삭제</b>를 할 수 있어요. 빈 칸을 누르면 그 시간을 <b>닫거나 다시 열 수 있고</b>(닫힌 칸은 이용자가 신청할 수 없어요), 교시 이름을 누르면 그 주 그 교시가 한꺼번에 처리되고, <b>날짜를 누르면 하루 전체 닫기·열기와 특별 일정(시험기간, 공휴일 등) 표시</b>를 설정할 수 있어요.</p>
+          <p class="desc">신청된 칸을 누르면 내용을 보고 <b>승인(신청완료) · 접수 거부 · 삭제</b>를 할 수 있어요. 빈 칸을 누르면 그 시간을 <b>닫거나 다시 열 수 있고</b>(닫힌 칸은 이용자가 신청할 수 없어요), 교시 이름을 누르면 그 주 그 교시가 한꺼번에 처리되고, <b>날짜를 누르면 하루 전체 닫기·열기와 특별 일정(시험기간, 공휴일 등) 표시</b>를 설정할 수 있어요. 방학처럼 여러 날을 한 번에 닫으려면 <b>🗓 기간 한꺼번에 닫기·열기</b>를 눌러주세요.</p>
           <div class="rsv-nav">
             <button type="button" id="arsv-prev">‹ 이전 주</button>
             <div class="rsv-title" id="arsv-title"></div>
@@ -1138,6 +1158,7 @@
           <div class="rsv-tools">
             <label class="rsv-jump">📅 날짜 선택 <input type="date" id="arsv-jump"></label>
             <button type="button" id="arsv-today">이번 주로</button>
+            <button type="button" id="arsv-period-btn" class="arsv-period-btn">🗓 기간 한꺼번에 닫기·열기</button>
           </div>
           <div class="rsv-table-wrap" id="arsv-table"></div>
           <div class="rsv-legend">
@@ -1256,6 +1277,45 @@
     </div>
     <button class="primary-btn" id="aday-save-btn" style="display:block;width:100%;margin-top:18px;">저장</button>
     <p class="form-msg" id="aday-msg"></p>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="aperiod-modal">
+  <div class="modal-box" style="max-width:480px;padding:28px 26px 30px;">
+    <button class="modal-close" id="aperiod-modal-close" aria-label="닫기">✕</button>
+    <h2 style="font-size:20px;margin-top:0;">기간 한꺼번에 닫기·열기</h2>
+    <p style="font-size:12.5px;color:var(--muted);margin:-4px 0 14px;line-height:1.6;">방학, 시험기간, 도서관 공사 기간처럼 여러 날을 한 번에 처리해요. 토·일요일은 시간표에 없어서 빼고 계산해요.</p>
+    <div class="aperiod-dates">
+      <div class="field"><label for="aperiod-start"><span class="ico">📅</span>시작일</label><input type="date" id="aperiod-start"></div>
+      <span class="wave">~</span>
+      <div class="field"><label for="aperiod-end"><span class="ico">📅</span>종료일</label><input type="date" id="aperiod-end"></div>
+    </div>
+    <div class="aperiod-quick">
+      <button type="button" data-quick="1w">오늘부터 1주</button>
+      <button type="button" data-quick="2w">오늘부터 2주</button>
+      <button type="button" data-quick="1m">오늘부터 1개월</button>
+      <button type="button" data-quick="2m">오늘부터 2개월</button>
+    </div>
+    <div class="aperiod-box">
+      <div class="ttl">할 일</div>
+      <div class="aday-modes">
+        <label><input type="radio" name="aperiod-mode" id="aperiod-mode-close" checked> 이 기간 닫기 <span>(이미 신청된 칸은 그대로 남아요)</span></label>
+        <label><input type="radio" name="aperiod-mode" id="aperiod-mode-open"> 이 기간 다시 열기</label>
+      </div>
+      <label id="aperiod-clearnote-wrap"><input type="checkbox" id="aperiod-clearnote" checked> 이 기간의 특별 일정 표시도 지우기</label>
+    </div>
+    <div class="aperiod-box">
+      <div class="ttl">교시</div>
+      <div class="aperiod-periods" id="aperiod-periods"></div>
+    </div>
+    <div class="field" id="aperiod-note-wrap" style="margin-bottom:14px;">
+      <label for="aperiod-note"><span class="ico">📌</span>특별 일정 표시 (선택)</label>
+      <input type="text" id="aperiod-note" placeholder="예: 겨울방학, 기말고사, 도서관 공사" maxlength="20">
+      <p class="form-note" style="font-size:12px;color:var(--muted);margin-top:6px;">적으면 기간 안의 모든 날짜에 표시돼요. 하루 전체를 닫으면 이용자 시간표의 그 날짜 칸에 이 글씨가 크게 보여요. 비워 두면 기존 표시는 그대로 둬요.</p>
+    </div>
+    <div class="aperiod-preview" id="aperiod-preview"></div>
+    <button class="primary-btn" id="aperiod-save-btn" style="display:block;width:100%;margin-top:16px;">적용하기</button>
+    <p class="form-msg" id="aperiod-msg"></p>
   </div>
 </div>
 
@@ -3367,6 +3427,219 @@ const LIBRARY_CATALOG = [{"t":"(EBS 지식 프라임)베스트. 2","a":"EBS 지�
     try{
       const ok = await arsvSaveDay(arsvDayTarget, mode, note);
       if(ok){ closeAdayModal(); renderAdminRsvWeek(); }
+    }finally{
+      this.disabled = false;
+    }
+  });
+
+  /* ----- 사서 화면: 기간 한꺼번에 닫기·열기 ----- */
+  const RSV_PERIOD_MAX_DAYS = 366;
+  const aperiodModal = document.getElementById('aperiod-modal');
+
+  (function(){
+    const box = document.getElementById('aperiod-periods');
+    const real = RSV_PERIODS.filter(function(p){ return !p.lunch; });
+    box.innerHTML = '<label class="all"><input type="checkbox" id="aperiod-p-all" checked> 모든 교시</label>' +
+      real.map(function(p){
+        return '<label><input type="checkbox" class="aperiod-p" value="'+p.id+'" checked> '+(p.label || (p.id+'교시'))+'</label>';
+      }).join('');
+  })();
+
+  function aperiodSelectedPeriods(){
+    return Array.from(document.querySelectorAll('.aperiod-p')).filter(function(c){ return c.checked; }).map(function(c){ return c.value; });
+  }
+  function aperiodMode(){ return document.getElementById('aperiod-mode-open').checked ? 'open' : 'close'; }
+
+  // 시작일~종료일 사이의 평일(월~금) 날짜 목록
+  function aperiodWeekdays(startISO, endISO){
+    const out = [];
+    if(!startISO || !endISO || endISO < startISO) return out;
+    let d = rsvParse(startISO);
+    const end = rsvParse(endISO);
+    let guard = 0;
+    while(d <= end && guard < RSV_PERIOD_MAX_DAYS + 7){
+      const wd = d.getDay();
+      if(wd >= 1 && wd <= 5) out.push(rsvISO(d));
+      d = rsvAddDays(d, 1);
+      guard++;
+    }
+    return out;
+  }
+  function aperiodDayCount(startISO, endISO){
+    return Math.round((rsvParse(endISO).getTime() - rsvParse(startISO).getTime()) / (24*3600*1000)) + 1;
+  }
+
+  // 입력값을 확인해서 문제가 있으면 안내 문장을, 괜찮으면 null을 돌려줘요
+  function aperiodCheck(){
+    const s = document.getElementById('aperiod-start').value;
+    const e = document.getElementById('aperiod-end').value;
+    if(!s || !e) return '시작일과 종료일을 모두 골라주세요.';
+    if(e < s) return '종료일이 시작일보다 앞에 있어요.';
+    if(aperiodDayCount(s, e) > RSV_PERIOD_MAX_DAYS) return '한 번에 1년(366일)까지만 처리할 수 있어요.';
+    if(aperiodWeekdays(s, e).length === 0) return '고른 기간에 평일(월~금)이 없어요.';
+    if(aperiodSelectedPeriods().length === 0) return '교시를 하나 이상 골라주세요.';
+    return null;
+  }
+
+  function aperiodUpdatePreview(){
+    const mode = aperiodMode();
+    document.getElementById('aperiod-note-wrap').classList.toggle('off', mode === 'open');
+    document.getElementById('aperiod-clearnote-wrap').classList.toggle('on', mode === 'open');
+    const pids = aperiodSelectedPeriods();
+    const allP = document.getElementById('aperiod-p-all');
+    const total = document.querySelectorAll('.aperiod-p').length;
+    allP.checked = pids.length === total;
+    allP.indeterminate = pids.length > 0 && pids.length < total;
+    const pv = document.getElementById('aperiod-preview');
+    const problem = aperiodCheck();
+    if(problem){ pv.textContent = '⚠️ ' + problem; pv.className = 'aperiod-preview warn'; return; }
+    const s = document.getElementById('aperiod-start').value, e = document.getElementById('aperiod-end').value;
+    const days = aperiodWeekdays(s, e);
+    const pText = pids.length === total ? '모든 교시' : pids.map(rsvPeriodLabel).join(', ');
+    pv.innerHTML = escapeHtml(rsvDayText(rsvParse(s)))+' ~ '+escapeHtml(rsvDayText(rsvParse(e)))+'<br>'+
+      '평일 '+days.length+'일 · '+escapeHtml(pText)+' → 최대 '+(days.length*pids.length)+'칸을 '+(mode === 'close' ? '<b>닫아요</b>' : '<b>다시 열어요</b>');
+    pv.className = 'aperiod-preview';
+  }
+
+  function arsvOpenPeriodModal(){
+    const today = rsvISO(new Date());
+    document.getElementById('aperiod-start').value = today;
+    document.getElementById('aperiod-end').value = '';
+    document.getElementById('aperiod-mode-close').checked = true;
+    document.getElementById('aperiod-mode-open').checked = false;
+    document.getElementById('aperiod-clearnote').checked = true;
+    document.getElementById('aperiod-note').value = '';
+    document.querySelectorAll('.aperiod-p').forEach(function(c){ c.checked = true; });
+    const msg = document.getElementById('aperiod-msg');
+    msg.textContent = ''; msg.className = 'form-msg';
+    aperiodUpdatePreview();
+    aperiodModal.classList.add('show');
+  }
+  function closeAperiodModal(){ aperiodModal.classList.remove('show'); }
+
+  document.getElementById('arsv-period-btn').addEventListener('click', arsvOpenPeriodModal);
+  document.getElementById('aperiod-modal-close').addEventListener('click', closeAperiodModal);
+  aperiodModal.addEventListener('click', function(e){ if(e.target === aperiodModal) closeAperiodModal(); });
+  ['aperiod-start','aperiod-end'].forEach(function(id){
+    document.getElementById(id).addEventListener('change', function(){
+      // 시작일을 종료일보다 뒤로 옮기면 종료일을 시작일에 맞춰요
+      const s = document.getElementById('aperiod-start'), e = document.getElementById('aperiod-end');
+      if(id === 'aperiod-start' && s.value && e.value && e.value < s.value) e.value = s.value;
+      aperiodUpdatePreview();
+    });
+  });
+  document.querySelectorAll('input[name="aperiod-mode"]').forEach(function(r){ r.addEventListener('change', aperiodUpdatePreview); });
+  document.getElementById('aperiod-p-all').addEventListener('change', function(){
+    const on = this.checked;
+    document.querySelectorAll('.aperiod-p').forEach(function(c){ c.checked = on; });
+    aperiodUpdatePreview();
+  });
+  document.querySelectorAll('.aperiod-p').forEach(function(c){ c.addEventListener('change', aperiodUpdatePreview); });
+  document.querySelectorAll('.aperiod-quick button').forEach(function(b){
+    b.addEventListener('click', function(){
+      const start = new Date();
+      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      const q = b.dataset.quick;
+      if(q === '1w') end.setDate(end.getDate() + 6);
+      else if(q === '2w') end.setDate(end.getDate() + 13);
+      else if(q === '1m'){ end.setMonth(end.getMonth() + 1); end.setDate(end.getDate() - 1); }
+      else if(q === '2m'){ end.setMonth(end.getMonth() + 2); end.setDate(end.getDate() - 1); }
+      document.getElementById('aperiod-start').value = rsvISO(start);
+      document.getElementById('aperiod-end').value = rsvISO(end);
+      aperiodUpdatePreview();
+    });
+  });
+
+  // 한 번에 저장할 수 있는 개수(500개)를 넘지 않도록 나눠서 저장해요
+  async function rsvCommitInChunks(ops){
+    const CHUNK = 400;
+    for(let i = 0; i < ops.length; i += CHUNK){
+      const batch = __db.batch();
+      ops.slice(i, i + CHUNK).forEach(function(op){
+        if(op.del) batch.delete(op.ref);
+        else batch.set(op.ref, op.data);
+      });
+      await batch.commit();
+    }
+  }
+
+  async function arsvApplyPeriod(startISO, endISO, pids, mode, note, clearNote){
+    const days = aperiodWeekdays(startISO, endISO);
+    const endNext = rsvISO(rsvAddDays(rsvParse(endISO), 1));
+    const snaps = await Promise.all([
+      rsvRange(RSV_PUB, startISO, endNext).get(),
+      rsvRange(RSV_BLK, startISO, endNext).get(),
+      rsvRange(RSV_DAY, startISO, endNext).get()
+    ]);
+    const pub = {}, blk = {}, day = {};
+    snaps[0].forEach(function(doc){ const d = doc.data(); pub[d.date+'_'+d.period] = d; });
+    snaps[1].forEach(function(doc){ const d = doc.data(); blk[d.date+'_'+d.period] = true; });
+    snaps[2].forEach(function(doc){ const d = doc.data(); day[d.date] = true; });
+
+    const ops = [];
+    let changed = 0;
+    const keptRsv = [];
+    const nowIso = new Date().toISOString();
+    days.forEach(function(iso){
+      pids.forEach(function(pid){
+        const key = iso+'_'+pid;
+        const ref = __db.collection('library').doc(RSV_BLK+key);
+        const p = pub[key];
+        const activeRsv = p && rsvStatusOf(p) !== 'rejected';
+        if(mode === 'close'){
+          if(activeRsv){ keptRsv.push(p); return; }
+          if(!blk[key]){ ops.push({ref:ref, data:{date:iso, period:pid, createdAt:nowIso}}); changed++; }
+        }else if(blk[key]){
+          ops.push({ref:ref, del:true}); changed++;
+        }
+      });
+      const dayRef = __db.collection('library').doc(RSV_DAY+iso);
+      if(mode === 'close' && note){
+        ops.push({ref:dayRef, data:{date:iso, text:note, updatedAt:nowIso}});
+      }else if(mode === 'open' && clearNote && day[iso]){
+        ops.push({ref:dayRef, del:true});
+      }
+    });
+    await rsvCommitInChunks(ops);
+    return {changed:changed, kept:keptRsv, days:days.length};
+  }
+
+  document.getElementById('aperiod-save-btn').addEventListener('click', async function(){
+    const msg = document.getElementById('aperiod-msg');
+    const problem = aperiodCheck();
+    if(problem){ msg.textContent = problem; msg.className = 'form-msg err'; return; }
+    const s = document.getElementById('aperiod-start').value, e = document.getElementById('aperiod-end').value;
+    const pids = aperiodSelectedPeriods();
+    const mode = aperiodMode();
+    const note = mode === 'close' ? document.getElementById('aperiod-note').value.trim() : '';
+    const clearNote = mode === 'open' && document.getElementById('aperiod-clearnote').checked;
+    const days = aperiodWeekdays(s, e);
+    const when = rsvDayText(rsvParse(s))+' ~ '+rsvDayText(rsvParse(e))+' (평일 '+days.length+'일)';
+    const q = mode === 'close'
+      ? when+'\n이 기간을 모두 닫을까요?'+(note ? '\n특별 일정 표시: '+note : '')+'\n(이미 신청된 칸은 그대로 남아요)'
+      : when+'\n이 기간의 닫힌 칸을 모두 다시 열까요?'+(clearNote ? '\n특별 일정 표시도 함께 지워요.' : '');
+    if(!confirm(q)) return;
+    this.disabled = true;
+    msg.textContent = '저장하는 중이에요...'; msg.className = 'form-msg ok';
+    try{
+      const r = await arsvApplyPeriod(s, e, pids, mode, note, clearNote);
+      let text = (mode === 'close' ? r.changed+'칸을 닫았어요.' : r.changed+'칸을 다시 열었어요.');
+      if(mode === 'close' && r.kept.length > 0){
+        r.kept.sort(function(a, b){ return (a.date+'_'+a.period) < (b.date+'_'+b.period) ? -1 : 1; });
+        const lines = r.kept.slice(0, 10).map(function(p){ return '· '+rsvSlotText(p.date, p.period)+' '+p.name+' ('+RSV_STATUS_TEXT[rsvStatusOf(p)]+')'; });
+        if(r.kept.length > 10) lines.push('· 외 '+(r.kept.length - 10)+'건');
+        alert(text+'\n\n이 기간에 이미 신청된 예약 '+r.kept.length+'건은 그대로 남겨 두었어요.\n필요하면 신청 내역에서 접수 거부하거나 삭제해주세요.\n\n'+lines.join('\n'));
+      }else{
+        alert(text);
+      }
+      closeAperiodModal();
+      arsvWeekStart = arsvClampWeek(rsvMonday(rsvParse(s)));
+      renderAdminRsvWeek();
+      loadAdminRsvList();
+    }catch(err){
+      msg.textContent = '저장에 실패했어요. 다시 시도해주세요. (일부만 저장됐을 수 있으니 시간표를 확인해주세요)';
+      msg.className = 'form-msg err';
+      renderAdminRsvWeek();
     }finally{
       this.disabled = false;
     }
